@@ -1,0 +1,118 @@
+# GOOGLE COLAB NOTEBOOK TEMPLATE
+# Copy each cell below into separate cells in Google Colab
+
+# ==================== CELL 1: Setup ====================
+# Install required packages
+!pip install yt-dlp beautifulsoup4 requests pandas librosa soundfile TTS torch torchaudio numpy scipy matplotlib
+
+# ==================== CELL 2: Upload Files ====================
+# Upload the Python files to Colab
+from google.colab import files
+import os
+
+# Upload audio_scraper.py, voice_cloner.py, and colab_notebook.py
+uploaded = files.upload()
+
+# ==================== CELL 3: Import and Initialize ====================
+# Import the modules
+exec(open('colab_notebook.py').read())
+
+# Setup environment
+setup_colab()
+
+# ==================== CELL 4: Run Audio Scraping ====================
+# Scrape Ananya Birla audio content
+print("🎵 Starting audio scraping...")
+scraper, scrape_results = run_audio_scraping()
+
+print(f"\n📊 Scraping Results:")
+print(f"YouTube downloads: {scrape_results['youtube_downloads']}")
+print(f"Total files: {scrape_results['total_files']}")
+
+# ==================== CELL 5: Setup Voice Cloning ====================
+# Initialize voice cloning model
+print("🤖 Setting up voice cloning...")
+cloner = setup_voice_cloning()
+
+if cloner:
+    print("✅ Voice cloning ready!")
+else:
+    print("❌ Voice cloning setup failed")
+
+# ==================== CELL 6: Run Voice Cloning Demo ====================
+# Run the complete demo
+if cloner:
+    print("🎙️ Running voice cloning demo...")
+    from voice_cloner import demo_voice_cloning
+    cloned_paths = demo_voice_cloning(cloner)
+    
+    if cloned_paths:
+        print(f"✅ Generated {len(cloned_paths)} voice samples!")
+    else:
+        print("❌ No voice samples generated")
+
+# ==================== CELL 7: Custom Text Generation ====================
+# Generate speech for custom text
+custom_text = "Hello, this is Ananya Birla. Welcome to my voice cloning demo!"
+
+if cloner:
+    output_path = clone_custom_text(custom_text, cloner)
+    if output_path:
+        print(f"✅ Custom speech generated: {output_path}")
+
+# ==================== CELL 8: Play Generated Audio ====================
+# Play the generated audio
+import IPython.display as ipd
+
+# Play first cloned sample
+if 'cloned_paths' in locals() and cloned_paths:
+    print("🔊 Playing cloned speech sample:")
+    ipd.Audio(cloned_paths[0])
+
+# Play custom text audio
+if 'output_path' in locals() and output_path:
+    print("🔊 Playing custom text audio:")
+    ipd.Audio(output_path)
+
+# ==================== CELL 9: Download Results ====================
+# Download generated audio files
+from google.colab import files
+import zipfile
+
+# Create zip file with all generated audio
+zip_filename = "ananya_birla_cloned_audio.zip"
+
+with zipfile.ZipFile(zip_filename, 'w') as zipf:
+    # Add cloned speech files
+    if os.path.exists("ananya_birla_audio/cloned_speech"):
+        for file in os.listdir("ananya_birla_audio/cloned_speech"):
+            if file.endswith('.wav'):
+                zipf.write(f"ananya_birla_audio/cloned_speech/{file}", file)
+    
+    # Add custom speech if exists
+    if 'output_path' in locals() and os.path.exists(output_path):
+        zipf.write(output_path, "custom_speech.wav")
+
+# Download the zip file
+files.download(zip_filename)
+print(f"📥 Downloaded: {zip_filename}")
+
+# ==================== CELL 10: Advanced Usage ====================
+# Advanced voice cloning with multiple texts
+advanced_texts = [
+    "Music has always been my passion and creative outlet.",
+    "I believe in using my platform to make a positive impact.",
+    "Thank you for supporting my artistic journey.",
+    "Let's create something beautiful together through music."
+]
+
+if cloner:
+    print("🎵 Generating advanced voice samples...")
+    advanced_paths = cloner.batch_clone_voice(advanced_texts, "ananya_birla_audio/advanced_clones")
+    
+    print(f"✅ Generated {len(advanced_paths)} advanced samples!")
+    
+    # Play one of the advanced samples
+    if advanced_paths:
+        print("🔊 Playing advanced sample:")
+        ipd.Audio(advanced_paths[0])
